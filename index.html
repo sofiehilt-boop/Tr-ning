@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6faf7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Træning">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Min træning</title>
+<meta name="claude:search" content="En rolig træningsapp på dansk med tre faner nederst: Kalender, Træning og Fremskridt. Under Træning ligger programmer til opvarmning, mave, romaskine, styrke med håndvægte og udstræk, hver med animerede tændstikfigurer og en rund timer. Dagens træning samler flere programmer i ét, og man kan bygge sit eget program. Kalenderen er en træningsdagbog med ugemål, planlagte dage og en ugenote, og Fremskridt viser minutter pr. uge, energi og vægte over tid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6faf7,#0f1613);--ink:light-dark(#1d2b24,#e9f3ee);--mut:light-dark(#6b7a72,#9fb2a8);--blue:#2f9e6a;--blue2:light-dark(#24875a,#6fd3a0);--card:light-dark(#ffffff,#18221d);--mint:light-dark(#e2f5e9,#173628);--line:light-dark(#e3ece6,#26332c);--acc:#ff7a6b;--ok:#34b36f;--fig:light-dark(#1d2b24,#e9f3ee);--sh:0 1px 2px rgba(30,80,50,.05),0 8px 24px rgba(30,80,50,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+button{font-family:inherit}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;min-height:60px}
+.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav a[aria-current=page]{color:var(--blue2)}
+.bnav a[aria-current=page] svg{background:var(--mint);border-radius:10px;padding:2px;width:40px;height:28px}
+body.run .bnav{display:none}
+.page{padding:26px 0 30px;display:grid;gap:18px}
+.ptitle h1{font-size:clamp(28px,6vw,38px)}
+.ptitle p{margin:6px 0 0;color:var(--mut)}
+.box{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.box h2{font-size:20px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.bh span{color:var(--mut);font-size:15px}
+.go{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.go.ghost{background:var(--mint);color:var(--blue2)}
+.go[hidden]{display:none}
+.go:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sub{color:var(--mut);margin:4px 0 0}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{min-width:52px;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:800;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.c-mave{background:var(--acc)}.c-cardio{background:#5b9cf5}.c-styrke{background:#f2b04b}.c-straek{background:#b59be0}.c-andet{background:#a3aea8}
+.okmsg{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ok);color:#fff;font-weight:700;padding:10px 18px;border-radius:99px;box-shadow:var(--sh);max-width:90vw;text-align:center}
+.okmsg[hidden]{display:none}
+body.run .okmsg{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+.go:disabled{opacity:.5;cursor:default}
+.today{display:grid;gap:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.pick button[aria-pressed=true]{border-color:var(--blue);background:var(--mint);color:var(--blue2)}
+.pick button[aria-pressed=true]::before{content:"✓ "}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lbl{font-size:14px;color:var(--mut)}
+.note{width:100%;min-height:90px;font:16px/1.5 Archivo,system-ui,sans-serif;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 14px;resize:vertical}
+.cat{display:grid;gap:8px}
+.cat h3{font-size:15px;color:var(--mut);margin-top:8px}
+.citem{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:14px;background:var(--bg);border:2px solid transparent;cursor:pointer;font-weight:600}
+.citem input{width:20px;height:20px;accent-color:var(--blue)}
+.citem:has(input:checked){border-color:var(--blue);background:var(--mint)}
+.planbtn{min-height:40px;padding:0 14px;border-radius:99px;border:2px dashed var(--blue2);background:transparent;color:var(--blue2);font-weight:700;margin:0 0 12px;cursor:pointer}
+.planbtn.on{border-style:solid;background:var(--mint)}
+.planbtn[hidden]{display:none}
+</style>
+
+<!-- ============ KALENDER ============ -->
+<div class="view" id="v-kalender">
+<style>
+.weekbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.goal{position:relative;width:96px;height:96px}
+.goal svg{width:100%;height:100%;transform:rotate(-90deg)}
+.goal circle{fill:none;stroke-width:9}
+.goal .gt{stroke:var(--mint)}.goal .gp{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.goal div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:24px;line-height:1}
+.goal small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:3px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px}
+.wd{border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wd span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.wd i{width:32px;height:32px;max-width:100%;margin:auto;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-style:normal;font-weight:800;font-size:14px;color:#fff}
+.wd.on i{background:var(--ok)}
+.wd.today i{box-shadow:inset 0 0 0 2px var(--blue2)}
+.wd.on.today i{box-shadow:none}
+.wd.plan:not(.on) i{outline:2px dashed var(--blue2);outline-offset:-3px}
+.day.plan:not(.has){outline:2px dashed var(--blue2);outline-offset:-3px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mhead h2{text-transform:capitalize}
+.nav{width:42px;height:42px;border-radius:50%;border:0;background:var(--mint);color:var(--blue2);font-size:22px;font-weight:800;cursor:pointer;flex:none}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid .h{font-size:12px;color:var(--mut);text-align:center;padding-bottom:6px}
+.day{aspect-ratio:1;min-height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;max-width:50px;margin:auto;width:100%}
+.day.out{visibility:hidden}
+.day.has{background:var(--mint);color:var(--blue2);font-weight:800}
+.day.today{box-shadow:inset 0 0 0 2px var(--blue2)}
+.day .ds{display:flex;gap:2px;height:5px}
+.day .ds b{width:5px;height:5px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px;font-size:13px;color:var(--mut)}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.tip{text-align:center;color:var(--mut);font-size:14px;margin:8px 0 0}
+#shBg{position:fixed;inset:0;background:rgba(20,45,32,.35);z-index:19}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:640px;margin:0 auto;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet[hidden],#shBg[hidden]{display:none}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.entries{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.entries li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px}
+.entries .tag{width:10px;height:10px;border-radius:50%;flex:none}
+.entries .tx{flex:1}
+.entries .tx b{display:block;font-weight:700}
+.entries .tx span{color:var(--mut);font-size:14px;display:block}
+.del{min-height:40px;padding:0 10px;border:0;background:transparent;color:var(--mut);cursor:pointer;text-decoration:underline}
+.empty{color:var(--mut);margin:0 0 14px}
+form{display:grid;gap:14px}
+form[hidden]{display:none}
+.types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.types label,.en label{cursor:pointer}
+.types input,.en input{position:absolute;opacity:0;pointer-events:none}
+.types span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:60px;border-radius:14px;background:var(--bg);font-weight:700;font-size:13px;border:2px solid transparent}
+.types span b{width:10px;height:10px;border-radius:50%}
+.types input:checked+span,.en input:checked+span{border-color:var(--blue);background:var(--mint)}
+.types input:focus-visible+span,.en input:focus-visible+span{outline:3px solid var(--acc)}
+.en{display:flex;gap:8px}
+.en span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:800;border:2px solid transparent}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.f[hidden]{display:none}
+.f>label,.f .lb{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.f input[type=number],.f input[type=text],.f select{width:100%;min-height:48px;font:16px Archivo,system-ui,sans-serif;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.fbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.msg{color:var(--blue2);font-size:14px;min-height:1.2em;margin:8px 0 0;font-weight:600}
+</style>
+<main class="wrap page">
+  <div class="ptitle"><h1 id="hi">Hej</h1><p id="hiSub"></p></div>
+
+  <div class="box weekbox">
+    <div class="goal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="gt" cx="50" cy="50" r="42"/><circle class="gp" id="goalRing" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><div><span id="goalTxt">0/3</span></div></div>
+    <div><h2>Denne uge</h2><p class="sub" id="goalSub"></p><div class="week" id="week"></div></div>
+  </div>
+
+  <div class="box">
+    <div class="mhead"><button class="nav" id="mPrev" aria-label="Forrige måned">‹</button><h2 id="mTitle"></h2><button class="nav" id="mNext" aria-label="Næste måned">›</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><b class="c-cardio"></b>Cardio</span><span><b class="c-mave"></b>Mave</span><span><b class="c-styrke"></b>Styrke</span><span><b class="c-straek"></b>Udstræk</span><span><b class="c-andet"></b>Andet</span><span><b style="background:transparent;outline:2px dashed var(--blue2);outline-offset:-2px"></b>Planlagt</span></div>
+    <p class="tip">Tryk på en dato for at logge eller planlægge træning</p>
+  </div>
+
+  <div class="box">
+    <div class="bh"><h2 id="noteTitle">Ugens note</h2><span id="noteSaved"></span></div>
+    <textarea class="note" id="weekNote" maxlength="500" placeholder="Hvordan gik ugen? Hvad vil du til næste uge?"></textarea>
+  </div>
+
+  <div id="shBg" hidden></div>
+  <div class="box sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="bh"><h2 id="dTitle"></h2><button class="nav" id="shX" type="button" aria-label="Luk">×</button></div>
+    <button class="planbtn" id="planBtn" type="button"></button>
+    <ul class="entries" id="entries"></ul>
+    <p class="empty" id="empty">Ingen træning logget endnu.</p>
+    <button class="go ghost" id="logBtn" type="button">+ Log træning</button>
+    <form id="form" hidden>
+      <div class="types" role="radiogroup" aria-label="Type">
+        <label><input type="radio" name="t" id="tyCardio" value="cardio" checked><span><b class="c-cardio"></b>Cardio</span></label>
+        <label><input type="radio" name="t" id="tyMave" value="mave"><span><b class="c-mave"></b>Mave</span></label>
+        <label><input type="radio" name="t" id="tyStyrke" value="styrke"><span><b class="c-styrke"></b>Styrke</span></label>
+        <label><input type="radio" name="t" id="tyStraek" value="straek"><span><b class="c-straek"></b>Udstræk</span></label>
+        <label><input type="radio" name="t" id="tyAndet" value="andet"><span><b class="c-andet"></b>Andet</span></label>
+      </div>
+      <div class="frow">
+        <div class="f" id="machWrap"><label for="fMach">Maskine</label><select id="fMach"><option>Løbebånd</option><option>Cykel</option><option>Crosstrainer</option><option>Romaskine</option><option>Trappemaskine</option><option>Gåtur/løb udenfor</option><option>Andet</option></select></div>
+        <div class="f"><label for="fMin">Minutter</label><input id="fMin" type="number" inputmode="numeric" min="1" max="300" value="35"></div>
+      </div>
+      <div class="f"><span class="lb">Hvordan føltes det? 1 = tungt, 5 = super</span>
+        <div class="en" role="radiogroup" aria-label="Energi">
+          <label><input type="radio" name="en" id="en1" value="1"><span>1</span></label><label><input type="radio" name="en" id="en2" value="2"><span>2</span></label><label><input type="radio" name="en" id="en3" value="3"><span>3</span></label><label><input type="radio" name="en" id="en4" value="4"><span>4</span></label><label><input type="radio" name="en" id="en5" value="5"><span>5</span></label>
+        </div></div>
+      <div class="f"><label for="fNote">Note (valgfri)</label><input id="fNote" type="text" maxlength="120" placeholder="Fx intervaller, 8 km/t"></div>
+      <div class="fbtns"><button class="go ghost" type="button" id="cancelBtn">Annuller</button><button class="go" type="submit">Gem</button></div>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</main>
+</div>
+
+<!-- ============ TRÆNING (oversigt) ============ -->
+<div class="view" id="v-traening" hidden>
+<style>
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--blue2)}
+.flow span{background:var(--mint);padding:6px 12px;border-radius:99px}
+.progs{display:grid;gap:12px}
+.pcard{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:12px 16px 12px 12px;box-shadow:var(--sh);text-decoration:none;color:var(--ink)}
+.pcard svg{width:96px;height:80px;background:var(--mint);border-radius:16px}
+.pcard h3{font-size:19px}
+.pcard p{margin:3px 0 0;color:var(--mut);font-size:14px}
+.pcard .min{font-weight:800;color:var(--blue2);font-size:14px;white-space:nowrap}
+.pcard .min::after{content:" ›";font-size:18px}
+</style>
+<main class="wrap page">
+  <div class="ptitle"><h1>Træning</h1><p>Sæt dagens træning sammen, eller vælg et enkelt program.</p></div>
+  <div class="box today">
+    <div><h2>Dagens træning</h2><p class="sub">Vælg hvad du vil lave. Appen kører det hele i rækkefølge.</p></div>
+    <div class="pick" id="todayPick"></div>
+    <button class="go" id="todayBtn">Start</button>
+  </div>
+  <div class="progs" id="progs"></div>
+  <div class="box row2"><div><b>Bip-lyde</b><p class="sub" style="margin:2px 0 0">Bippene spiller oven i din musik. Slå dem fra, hvis du kun vil have vibration.</p></div><div class="seg" id="beepSeg"><button type="button" data-b="1">Til</button><button type="button" data-b="0">Fra</button></div></div>
+</main>
+</div>
+
+<!-- ============ PROGRAM-SIDER (opvarmning, mave, udstræk) ============ -->
+<style>
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--blue2);font-weight:700;text-decoration:none;min-height:44px}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:14px;align-items:center;background:var(--mint);border-radius:24px;padding:18px}
+.phead h1{font-size:clamp(28px,6vw,38px)}
+.phead p{margin:8px 0 0;color:var(--mut)}
+.phead svg{width:100%;max-height:170px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:var(--card);padding:4px 11px;border-radius:99px;font-size:13px;font-weight:600}
+@media(max-width:520px){.phead{grid-template-columns:1fr}.phead svg{max-height:140px}}
+.start{display:grid;gap:12px}
+.list{display:grid;gap:12px}
+.ex{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;background:var(--card);border-radius:22px;padding:14px;align-items:center;box-shadow:var(--sh)}
+.ex>svg{width:110px;height:92px;background:var(--mint);border-radius:14px}
+.ex h3{font-size:18px}
+.ex h3 i{font-style:normal;color:var(--blue2);margin-right:6px}
+.dose{color:var(--acc);font-weight:700;font-size:14px;margin:3px 0 4px}
+.ex ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
+.ex .go{margin-top:10px;min-height:42px;font-size:15px}
+.ex[hidden]{display:none}
+.ex,.phases li{scroll-margin-top:16px}
+.ex.act{outline:3px solid var(--acc);outline-offset:2px}
+.ex.nxt{outline:3px dashed var(--blue2);outline-offset:2px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.tips div{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.tips b{display:block;color:var(--blue2)}
+.tips p{margin:4px 0 0;color:var(--mut);font-size:14px}
+</style>
+<div id="progViews"></div>
+
+<!-- ============ MIT PROGRAM ============ -->
+<div class="view" id="v-eget" hidden>
+<main class="wrap page">
+  <a class="back" href="#traening">‹ Træning</a>
+  <div class="ptitle"><h1>Mit program</h1><p>Vælg dine egne øvelser og tider. De kører i den rækkefølge, du vælger dem.</p></div>
+  <div class="box start">
+    <div class="row2"><span class="lbl">Sekunder pr. øvelse</span><div class="seg" id="egWork"><button type="button" data-v="30">30</button><button type="button" data-v="40">40</button><button type="button" data-v="50">50</button><button type="button" data-v="60">60</button></div></div>
+    <div class="row2"><span class="lbl">Sekunders pause</span><div class="seg" id="egRest"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button></div></div>
+    <p class="sub" id="egSum" style="margin:0"></p>
+    <button class="go" id="egBtn">Start mit program</button>
+  </div>
+  <div class="box"><div class="cat" id="egCat"></div></div>
+</main>
+</div>
+
+<!-- ============ ROMASKINE ============ -->
+<div class="view" id="v-ro" hidden>
+<style>
+.srow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.est{display:flex;align-items:baseline;gap:6px}
+.est b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.est span{color:var(--mut)}
+.tl{display:flex;height:30px;border-radius:10px;overflow:hidden;gap:2px;margin:6px 0 8px}
+.tl i{display:block;height:100%}
+.tl .e{background:#7fd3a5}.tl .h{background:var(--acc)}
+.tlk{display:flex;gap:14px;font-size:13px;color:var(--mut)}
+.tlk b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.phases li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sh)}
+.phases .t{font:800 20px/1 Archivo,system-ui,sans-serif;color:var(--blue2);font-variant-numeric:tabular-nums}
+.phases .t small{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:4px}
+.phases b{display:block;font-size:17px}
+.phases span{color:var(--mut);font-size:14px}
+.phases li.act{outline:3px solid var(--acc);outline-offset:2px}
+.rowdemo{background:var(--mint);border-radius:22px;display:grid;place-items:center;padding:6px}
+.rowdemo svg{height:min(190px,40vw);width:auto;aspect-ratio:6/5;display:block}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps3 div{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh);transition:box-shadow .3s}
+.steps3 div.on{box-shadow:inset 0 0 0 2px var(--acc),var(--sh)}
+.steps3 b{display:block;color:var(--blue2);font-size:15px}
+.steps3 p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:520px){.steps3{grid-template-columns:1fr}}
+</style>
+<main class="wrap page">
+  <a class="back" href="#traening">‹ Træning</a>
+  <div class="phead"><div><h1>Romaskine</h1><p>Intervaller, der giver god kondition og træner ben, ryg og arme.</p><div class="chips"><span>Let · 10 min</span><span>Medium · 12 min</span><span>Svær · 15 min</span></div></div><svg class="fig" data-ex="row" viewBox="0 0 120 100" aria-label="Animeret figur der ror"></svg></div>
+  <div class="box start">
+    <div class="srow"><div class="seg" id="roLv"><button type="button" data-l="let">Let</button><button type="button" data-l="medium">Medium</button><button type="button" data-l="svaer">Svær</button></div><div class="est"><b id="roMin">12</b><span>min</span></div></div>
+    <div><div class="tl" id="tl" aria-hidden="true"></div><div class="tlk"><span><b style="background:#7fd3a5"></b>Roligt</span><span><b style="background:var(--acc)"></b>Hårdt</span></div></div>
+    <button class="go" id="roBtn">Start rotræning</button>
+  </div>
+  <ul class="phases" id="ph"></ul>
+  <h2>Sådan ror du rigtigt</h2>
+  <div class="rowdemo"><svg class="fig" data-ex="rowseq" viewBox="0 0 120 100" aria-label="Animeret figur der ror: ben, ryg, arme"></svg></div>
+  <div class="steps3" id="rowSteps">
+    <div><b>1. Ben</b><p>Pres fra med benene først. Det er her, kraften kommer fra.</p></div>
+    <div><b>2. Ryg</b><p>Når benene er næsten strakte, læn dig lidt tilbage med lige ryg.</p></div>
+    <div><b>3. Arme</b><p>Træk håndtaget ind mod nederste ribben. Tilbage i omvendt rækkefølge.</p></div>
+  </div>
+  <div class="tips">
+    <div><b>Modstand</b><p>Sæt spjældet (damper) på 3–5. Højere er ikke bedre.</p></div>
+    <div><b>Hårdt, ikke hurtigt</b><p>Kraften i hvert tag betyder mere end antal tag.</p></div>
+    <div><b>Skuldrene ned</b><p>Hold skuldrene afslappede og håndleddene lige.</p></div>
+  </div>
+</main>
+</div>
+
+<!-- ============ STYRKE ============ -->
+<div class="view" id="v-styrke" hidden>
+<style>
+.kg{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.kg label{font-size:14px;color:var(--mut)}
+.kg input{width:84px;min-height:42px;font:700 16px Archivo,system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;text-align:center}
+.kg .last{font-size:13px;color:var(--mut)}
+.ex .small{display:inline-block;width:auto;padding:0 14px;margin-top:10px}
+</style>
+<main class="wrap page">
+  <a class="back" href="#traening">‹ Træning</a>
+  <div class="phead"><div><h1>Arme</h1><p>To korte armprogrammer med håndvægte. Skift mellem A og B.</p><div class="chips"><span>Ca. 15 min</span><span>3 sæt pr. øvelse</span><span>60 sek. pause</span></div></div><svg class="fig" data-ex="curl" viewBox="0 0 120 100" aria-label="Animeret figur der laver biceps curl"></svg></div>
+  <div class="box start">
+    <div class="srow"><div class="seg" id="stAB"><button type="button" data-p="A" aria-pressed="true">Træning A</button><button type="button" data-p="B" aria-pressed="false">Træning B</button></div></div>
+    <p class="sub" style="margin:0">Skriv hvor mange kg du bruger. Så kan du se dig selv blive stærkere under Fremskridt.</p>
+  </div>
+  <div class="list" id="stList"></div>
+  <button class="go" id="stSave">Gem træningen i kalenderen</button>
+  <div class="tips">
+    <div><b>Vælg vægten</b><p>De sidste 2 gentagelser skal være hårde, men med god teknik.</p></div>
+    <div><b>Gå op i vægt</b><p>Når du kan lave alle sæt med det øverste antal, så tag lidt mere.</p></div>
+  </div>
+</main>
+</div>
+
+<!-- ============ FREMSKRIDT ============ -->
+<div class="view" id="v-fremskridt" hidden>
+<style>
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.big3 div{text-align:center;padding:0 6px}
+.big3 div+div{border-left:1px solid var(--line)}
+.big3 b{display:block;font-size:28px;line-height:1.1;color:var(--blue2);font-variant-numeric:tabular-nums}
+.big3 span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:170px;margin-top:6px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.col b{font-size:13px;font-variant-numeric:tabular-nums}
+.col i{display:block;width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:var(--ok);min-height:4px;transition:height .5s}
+.col.now i{background:var(--blue)}
+.col span{font-size:12px;color:var(--mut)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 32px;gap:10px;align-items:center;font-size:14px}
+.bar div{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:6px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.endots{display:flex;gap:6px;margin-top:8px}
+.endots i{width:18px;height:18px;border-radius:50%;background:var(--mint)}
+.endots i.on{background:var(--ok)}
+.kgl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kgl li{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.kgl em{font-style:normal;color:var(--ok);font-weight:700}
+.none{color:var(--mut);margin:0}
+</style>
+<main class="wrap page">
+  <div class="ptitle"><h1>Fremskridt</h1><p>Sådan går det med din træning.</p></div>
+  <div class="box">
+    <div class="bh"><h2>Dit ugemål</h2></div>
+    <p class="sub" style="margin:0 0 12px">Hvor mange dage om ugen vil du træne?</p>
+    <div class="seg" id="goalSeg"><button type="button" data-g="2">2</button><button type="button" data-g="3">3</button><button type="button" data-g="4">4</button><button type="button" data-g="5">5</button></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Denne måned</h2></div>
+    <div class="big3"><div><b id="fSess">0</b><span>træninger</span></div><div><b id="fMin">0</b><span>minutter i alt</span></div><div><b id="fCardio">0</b><span>min cardio</span></div></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Minutter pr. uge</h2><span>sidste 6 uger</span></div>
+    <div class="cols" id="cols"></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Typer af træning</h2><span>denne måned</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Energi</h2><span>sidste 30 dage</span></div>
+    <div id="enBox"></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Styrke</h2><span>dine vægte</span></div>
+    <div id="kgBox"></div>
+  </div>
+  <div class="box">
+    <div class="bh"><h2>Dine data</h2></div>
+    <p class="sub" style="margin:0 0 12px">Din træning gemmes på denne telefon. Tag en sikkerhedskopi en gang imellem, så du ikke mister den, hvis du skifter telefon.</p>
+    <div class="fbtns" style="grid-template-columns:1fr 1fr"><button class="go ghost" id="bkOut" type="button">Gem kopi</button><label class="go ghost" style="display:grid;place-items:center;cursor:pointer">Hent kopi<input id="bkIn" type="file" accept=".json,application/json" hidden></label></div>
+  </div>
+</main>
+</div>
+
+<div class="okmsg" id="okmsg" role="status" hidden></div>
+
+<nav class="bnav" aria-label="Hovedmenu"><div class="wrap">
+  <a href="#kalender" id="n-kalender"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kalender</a>
+  <a href="#traening" id="n-traening"><svg viewBox="0 0 24 24"><path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/></svg>Træning</a>
+  <a href="#fremskridt" id="n-fremskridt"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Fremskridt</a>
+</div></nav>
+
+<!-- ============ TIMER ============ -->
+<style>
+#pl{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;width:min(360px,calc(100vw - 24px));background:var(--card);border-radius:26px;box-shadow:0 12px 40px rgba(30,80,50,.2);padding:14px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:up .3s ease-out}
+#pl[hidden]{display:none}
+#pl .pfig{width:100%;background:var(--mint);border-radius:18px;display:grid;place-items:center;padding:4px}
+#pl .pfig[hidden],#pl .pfig svg[hidden],#pl .nx[hidden],#pl .rate[hidden]{display:none}
+#pl .pfig svg{height:min(170px,22vh);width:auto;aspect-ratio:6/5;display:block}
+#pl .pill{text-align:center;padding:0 8px}
+#pl .nm{font-weight:800;font-size:16px;line-height:1.25}
+#pl .hint{font-size:13px;color:var(--mut)}
+#pl .rw{position:relative;width:140px;height:140px}
+#pl .rw svg{width:100%;height:100%;transform:rotate(-90deg)}
+#pl .bgc{fill:var(--card)}
+#pl .trk{fill:none;stroke:var(--mint);stroke-width:8}
+#pl .prg{fill:none;stroke:var(--acc);stroke-width:8;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16}
+#pl.rest .prg{stroke:#5b9cf5}#pl.easy .prg{stroke:#4cc386}#pl.prep .prg{stroke:var(--blue2)}#pl.fin .prg{stroke:var(--ok)}
+#pl .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font:800 44px/1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#pl .num small{display:block;font:600 12px/1.2 Archivo,system-ui,sans-serif;opacity:.7;margin-top:6px}
+#pl.paused .num span{opacity:.45}
+#pl .hit{position:absolute;inset:14px;border-radius:50%;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pl .mini{position:absolute;top:0;width:40px;height:40px;border-radius:50%;border:0;background:var(--blue);color:#fff;font:800 22px/1 Archivo,system-ui,sans-serif;cursor:pointer}
+#pl .x{right:-6px}#pl .sk{left:-6px}#pl .sk[hidden]{display:none}
+#pl .nx{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--line);padding-top:10px;color:var(--mut);font-size:14px}
+#pl .nx b{color:var(--ink)}
+#pl .rate{width:100%;text-align:center;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--mut)}
+#pl .rate div{display:flex;justify-content:center;gap:8px;margin-top:8px}
+#pl .rate button{width:44px;height:44px;border-radius:50%;border:0;background:var(--mint);color:var(--blue2);font-weight:800;font-size:16px;cursor:pointer}
+body.run{padding-bottom:520px}
+</style>
+<div id="pl" hidden>
+  <div class="pfig" id="plFig" aria-hidden="true"></div>
+  <div class="pill"><div class="nm" id="plNm"></div><div class="hint" id="plHint"></div></div>
+  <div class="rw">
+    <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="59"/><circle class="trk" cx="60" cy="60" r="50"/><circle class="prg" id="plRing" cx="60" cy="60" r="50"/></svg>
+    <div class="num"><div><span id="plNum"></span><small id="plSt">tryk for pause</small></div></div>
+    <button id="plPause" class="hit" aria-label="Pause"></button>
+    <button id="plSkip" class="mini sk" aria-label="Spring over">»</button>
+    <button id="plStop" class="mini x" aria-label="Stop">×</button>
+  </div>
+  <div class="nx" id="plNext" hidden>Næste: <b id="plNx"></b></div>
+  <div class="rate" id="plRate" hidden>Hvordan føltes det?<div><button data-e="1">1</button><button data-e="2">2</button><button data-e="3">3</button><button data-e="4">4</button><button data-e="5">5</button></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* ---------- Figurer ---------- */
+const S=o=>Object.assign({h:[60,17],s:[60,28],p:[60,55],k:[61,73],a:[60,92],e:[60,42],w:[60,56]},o);
+const ROWA={h:[80,52],s:[74,60],p:[62,84],k:[80,62],a:[92,82],e:[86,66],w:[96,70]},ROWB={h:[31,50],s:[34,60],p:[40,84],k:[66,81],a:[92,82],e:[36,72],w:[46,68]};
+const RDLB={h:[82,37],s:[74,42],p:[50,55],k:[56,73],a:[60,92],e:[74,56],w:[74,70]};
+const EX={
+ deadbug:{A:{h:[97,84],s:[86,86],p:[58,86],k:[58,68],a:[44,68],e:[86,73],w:[86,60]},
+  B:{h:[97,84],s:[86,86],p:[58,86],k:[42,80],a:[24,84],k2:[58,68],a2:[44,68],e:[86,73],w:[86,60],e2:[98,79],w2:[110,75]},
+  B2:{h:[97,84],s:[86,86],p:[58,86],k:[58,68],a:[44,68],k2:[42,80],a2:[24,84],e:[98,79],w:[110,75],e2:[86,73],w2:[86,60]}},
+ birddog:{A:{h:[90,66],s:[80,70],p:[50,70],k:[50,90],a:[30,90],e:[80,80],w:[80,90]},
+  B:{h:[90,66],s:[80,70],p:[50,70],k:[50,90],a:[30,90],k2:[34,68],a2:[16,66],e:[80,80],w:[80,90],e2:[94,66],w2:[108,62]},
+  B2:{h:[90,66],s:[80,70],p:[50,70],k:[34,68],a:[16,66],k2:[50,90],a2:[30,90],e:[94,66],w:[108,62],e2:[80,80],w2:[80,90]}},
+ plank:{A:{h:[96,68],s:[85,73],p:[57,80],k:[38,85],a:[20,90],e:[85,90],w:[98,90]},B:{h:[96,67],s:[85,72],p:[57,78],k:[38,85],a:[20,90],e:[85,90],w:[98,90]}},
+ side:{A:{h:[92,66],s:[82,70],p:[56,81],k:[38,86],a:[20,90],e:[83,90],w:[96,90],e2:[84,57],w2:[85,44]},B:{h:[92,65],s:[82,69],p:[56,75],k:[38,84],a:[20,90],e:[83,90],w:[96,90],e2:[84,56],w2:[85,43]}},
+ legs:{A:{h:[100,86],s:[90,88],p:[62,88],k:[44,87],a:[26,86],e:[76,90],w:[66,91]},B:{h:[100,86],s:[90,88],p:[62,88],k:[60,70],a:[58,52],e:[76,90],w:[66,91]}},
+ twist:{ball:1,A:{h:[33,52],s:[38,62],p:[50,86],k:[66,70],a:[82,80],e:[50,70],w:[60,74]},B:{h:[35,52],s:[40,62],p:[50,86],k:[66,70],a:[82,80],e:[50,76],w:[58,88]},B2:{h:[31,53],s:[36,63],p:[50,86],k:[66,70],a:[82,80],e:[38,76],w:[40,88]}},
+ situp:{ball:1,A:{h:[18,84],s:[28,86],p:[50,86],k:[66,70],a:[82,86],e:[34,79],w:[38,75]},B:{h:[50,52],s:[46,62],p:[50,86],k:[66,70],a:[82,86],e:[43,48],w:[44,33]}},
+ row:{rower:1,A:ROWA,B:ROWB},
+ rowseq:{rower:1,seq:1,A:ROWA,B:ROWB},
+ squat:{db:1,A:S({e:[66,38],w:[64,31]}),B:{h:[61,35],s:[58,45],p:[47,68],k:[65,72],a:[60,92],e:[66,53],w:[64,46]}},
+ rdl:{db:1,A:S({}),B:RDLB},
+ push:{A:{h:[96,66],s:[86,72],p:[56,81],k:[38,86],a:[20,90],e:[86,82],w:[86,92]},B:{h:[95,78],s:[84,82],p:[56,86],k:[38,88],a:[20,90],e:[76,84],w:[86,92]}},
+ drow:{db:1,A:RDLB,B:Object.assign({},RDLB,{e:[64,36],w:[68,50]})},
+ lunge:{db:1,A:S({}),B:{h:[60,30],s:[60,41],p:[60,66],k:[76,70],a:[76,92],k2:[50,83],a2:[34,91],e:[60,55],w:[61,69]}},
+ press:{db:1,A:S({e:[69,34],w:[67,22]}),B:S({e:[62,15],w:[61,4]})},
+ bridge:{A:{h:[104,86],s:[93,88],p:[64,88],k:[46,70],a:[38,90],e:[82,90],w:[72,90]},B:{h:[104,86],s:[93,88],p:[68,72],k:[46,70],a:[38,90],e:[82,90],w:[72,90]}},
+ march:{A:S({}),B:S({k:[74,52],a:[72,70],k2:[61,73],a2:[60,92],e:[54,40],w:[50,52],e2:[66,40],w2:[72,46]}),B2:S({k2:[74,52],a2:[72,70],e:[66,40],w:[72,46],e2:[54,40],w2:[50,52]})},
+ armswing:{A:S({e:[62,42],w:[64,56]}),B:S({e:[62,15],w:[61,4]})},
+ hinge:{A:S({e:[54,44],w:[58,54]}),B:Object.assign({},RDLB,{e:[66,48],w:[56,54]})},
+ bwsquat:{A:S({e:[70,30],w:[80,30]}),B:{h:[61,35],s:[58,45],p:[47,68],k:[65,72],a:[60,92],e:[68,46],w:[78,46]}},
+ wlunge:{A:S({e:[54,44],w:[58,54]}),B:{h:[60,30],s:[60,41],p:[60,66],k:[76,70],a:[76,92],k2:[50,83],a2:[34,91],e:[54,56],w:[58,66]}},
+ hipflex:{A:{h:[56,30],s:[56,40],p:[56,66],k:[74,66],a:[74,90],k2:[44,90],a2:[26,90],e:[64,52],w:[72,62]},B:{h:[59,32],s:[59,42],p:[60,69],k:[74,66],a:[74,90],k2:[44,90],a2:[26,90],e:[66,54],w:[73,62]}},
+ hams:{A:{h:[58,56],s:[52,64],p:[40,86],k:[64,86],a:[86,86],e:[64,72],w:[76,78]},B:{h:[68,64],s:[60,70],p:[40,86],k:[64,86],a:[86,86],e:[72,78],w:[84,82]}},
+ calf:{lines:[[100,8,100,93]],A:{h:[82,26],s:[76,34],p:[60,56],k:[72,72],a:[72,92],k2:[50,74],a2:[40,92],e:[86,36],w:[96,34]},B:{h:[85,28],s:[79,36],p:[62,58],k:[73,73],a:[72,92],k2:[51,75],a2:[40,92],e:[88,37],w:[96,35]}},
+ knees:{A:{h:[97,84],s:[86,86],p:[58,86],k:[70,68],a:[54,60],e:[80,74],w:[70,66]},B:{h:[97,83],s:[86,86],p:[58,86],k:[73,66],a:[58,56],e:[81,72],w:[72,63]}},
+ dog:{A:{h:[46,76],s:[44,66],p:[64,44],k:[76,66],a:[86,90],e:[37,78],w:[30,90]},B:{h:[48,74],s:[46,64],p:[68,38],k:[78,62],a:[88,90],e:[38,77],w:[30,90]}},
+ cobra:{A:{h:[94,83],s:[84,85],p:[62,89],k:[40,90],a:[20,90],e:[92,87],w:[86,91]},B:{h:[86,53],s:[80,64],p:[62,88],k:[40,90],a:[20,90],e:[82,77],w:[84,90]}},
+ chest:{A:S({e:[52,42],w:[46,54]}),B:{h:[62,17],s:[62,28],p:[60,55],k:[61,73],a:[60,92],e:[50,38],w:[40,46]}},
+ curl:{db:1,A:S({e:[61,42],w:[62,56]}),B:S({e:[61,42],w:[66,30]})},
+ hammer:{db:1,A:S({e:[60,42],w:[61,57]}),B:S({e:[61,42],w:[69,33]})},
+ kick:{db:1,A:Object.assign({},RDLB,{e:[62,50],w:[63,64]}),B:Object.assign({},RDLB,{e:[62,50],w:[47,55]})},
+ front:{db:1,A:S({e:[60,42],w:[61,56]}),B:S({e:[74,29],w:[88,30]})},
+ calm:{A:{h:[60,51],s:[60,62],p:[60,86],k:[76,84],a:[58,90],k2:[44,84],a2:[62,90],e:[66,74],w:[70,84],e2:[54,74],w2:[50,84]},B:{h:[60,50],s:[60,61],p:[60,86],k:[76,84],a:[58,90],k2:[44,84],a2:[62,90],e:[64,45],w:[61,36],e2:[56,45],w2:[59,36]}},
+ sunsal:{A:S({h:[59,17],e:[58,14],w:[57,3]}),B:{h:[76,84],s:[70,76],p:[54,55],k:[60,73],a:[60,92],e:[68,85],w:[68,92]}},
+ child:{A:{h:[74,82],s:[64,80],p:[40,80],k:[62,90],a:[38,90],e:[80,88],w:[96,89]},B:{h:[74,85],s:[64,83],p:[40,84],k:[62,90],a:[38,90],e:[80,89],w:[97,89]}}
+};
+
+/* ---------- Programmer ---------- */
+const PROGS={
+ opvarm:{title:"Opvarmning",sub:"Gør kroppen klar på 4 minutter.",hero:"march",work:40,rest:5,chips:["5 øvelser","40 sek. hver","Ingen pauser"],items:[
+  {ex:"march",name:"March på stedet",cues:["Løft knæene højt, og sving armene med","Hold et roligt, jævnt tempo"]},
+  {ex:"armswing",name:"Armsving",cues:["Sving armene op over hovedet og ned igen","Løsner skuldrene"]},
+  {ex:"hinge",name:"Hoftebøj",cues:["Skub hoften bagud med let bøjede knæ","Hold ryggen lige, og mærk baglårene"]},
+  {ex:"bwsquat",name:"Squat uden vægt",cues:["Sæt dig ned, som om du sætter dig på en stol","Hælene bliver i gulvet"]},
+  {ex:"wlunge",name:"Udfald på stedet",note:"skift ben hver gang",cues:["Træd et skridt tilbage, og sænk knæet","Hold overkroppen oprejst"]}],
+  tips:[["Altid først","Varm op før romaskine eller styrke. Musklerne bliver smidige og klar til at arbejde."],["Let og roligt","Det skal ikke være hårdt. Du skal bare blive varm."]]},
+ mave:{title:"Maveprogram",sub:"Syv øvelser, der styrker maven og ryggen.",hero:"deadbug",work:50,rest:30,chips:["50 sek. pr. øvelse","30 sek. pause","2–3 gange om ugen"],log:{type:"mave"},items:[
+  {ex:"deadbug",name:"Dead bug",note:"skift side hver gang",cues:["Lig på ryggen med arme lodret op og knæene bøjet over hoften","Stræk langsomt modsat arm og ben ud","Lænden skal hele tiden presses ned mod gulvet"]},
+  {ex:"birddog",name:"Bird dog",note:"skift side hver gang",cues:["Stå på alle fire med hænderne under skuldrene","Stræk modsat arm og ben ud, og hold 2 sek.","Hoften må ikke vippe til siden"]},
+  {ex:"plank",name:"Planke",cues:["Stå på underarme og tæer","Spænd maven og ballerne","Kroppen skal være helt lige fra hoved til hæle"]},
+  {ex:"side",name:"Sideplanke",side:1,cues:["Albuen lige under skulderen","Løft hoften, så kroppen er en lige linje","Lettere: sæt det nederste knæ i gulvet"]},
+  {ex:"legs",name:"Benløft liggende",cues:["Lig på ryggen med armene langs siden","Løft benene op, og sænk dem langsomt","Stop før lænden slipper gulvet, og bøj evt. knæene"]},
+  {ex:"twist",name:"Russisk twist",cues:["Sid med bøjede knæ, og læn dig lidt tilbage med lige ryg","Drej overkroppen fra side til side, ikke kun armene","Sværere: løft fødderne eller hold en vægt"]},
+  {ex:"situp",name:"Mavebøjning med vægt",cues:["Lig på ryggen med bøjede knæ, og hold vægten ind til brystet","Rul op til siddende, og pres vægten op over hovedet","Sænk vægten til brystet, og rul langsomt ned igen"]}],
+  tips:[["Langsomt er bedst","Kontrol og en spændt mave giver mere end mange hurtige gentagelser."],["Træk vejret","Hold ikke vejret. Pust ud, når det er hårdest."],["Pas på lænden","Gør øvelsen lettere, hvis du mærker den i lænden."]]},
+ straek:{title:"Udstræk",sub:"Rolige yogastræk på måtten efter træningen, på ca. 4 minutter.",hero:"hams",rest:5,chips:["6 yogastillinger","30 sek. hver","Træk vejret roligt"],log:{type:"straek"},items:[
+  {ex:"hipflex",name:"Lavt udfald (hoftebøjer)",dur:40,side:1,cues:["Sæt det ene knæ i gulvet og den anden fod frem","Skub hoften lidt frem, til du mærker et stræk foran i hoften","Hold ryggen rank"]},
+  {ex:"dog",name:"Nedadvendt hund",dur:30,cues:["Start på alle fire, og løft hoften op og bagud","Pres hænderne i måtten, og lad hovedet hænge mellem armene","Skub hælene ned mod måtten – knæene må gerne være bøjede"]},
+  {ex:"cobra",name:"Kobra",dur:30,cues:["Lig på maven med hænderne under skuldrene","Løft langsomt brystet, og hold hoften i måtten","Skuldrene væk fra ørerne, og kig frem"]},
+  {ex:"hams",name:"Siddende foroverbøjning",dur:30,cues:["Sid med strakte ben","Fold dig langsomt frem med lige ryg","Stræk armene mod fødderne – kun så langt det føles godt"]},
+  
+  {ex:"knees",name:"Knæ til bryst",dur:30,cues:["Lig på ryggen","Træk knæene ind mod brystet","Godt for lænden og ballerne"]},
+  
+  {ex:"child",name:"Barnets stilling",dur:30,cues:["Sæt dig på hælene, og fold dig frem","Stræk armene frem på gulvet","Slap helt af, og træk vejret dybt"]}],
+  tips:[["Ingen smerte","Stræk skal føles behageligt. Gå aldrig så langt, at det gør ondt."],["Ingen vip","Hold stillingen roligt i stedet for at vippe."],["På måtten","Alle stillinger laves på en måtte, så du kan glide fra den ene til den næste."]]}
+};
+const STR={
+ A:[{ex:"curl",name:"Biceps curl",dose:"3 × 10–12",kg:1,cues:["Stå med en håndvægt i hver hånd og albuerne ind til kroppen","Bøj armene, og løft vægtene op mod skuldrene","Sænk langsomt, og sving ikke med kroppen"]},
+    {ex:"push",name:"Armstrækninger",dose:"3 × 8–10",cues:["På knæ eller mod en bænk, hvis de er for hårde","Kroppen helt lige","Albuerne skråt bagud"]},
+    {ex:"drow",name:"Roning med håndvægt",dose:"3 × 10 pr. side",kg:1,cues:["Støt hånd og knæ på en bænk","Træk vægten op mod hoften","Klem skulderbladet ind"]},
+    {ex:"kick",name:"Triceps kickback",dose:"3 × 10 pr. arm",kg:1,cues:["Bøj frem med lige ryg, og hold albuen ind til siden","Stræk armen bagud, til den er helt lige","Kun underarmen bevæger sig"]}],
+ B:[{ex:"hammer",name:"Hammer curl",dose:"3 × 10–12",kg:1,cues:["Hold vægtene med tommelfingeren opad","Løft op mod skuldrene med albuerne ind til kroppen","Sænk langsomt igen"]},
+    {ex:"front",name:"Frontløft",dose:"3 × 10",kg:1,cues:["Stå med en let håndvægt i hver hånd","Løft armene strakt frem til skulderhøjde","Sænk langsomt, og svaj ikke i ryggen"]},
+    {ex:"press",name:"Skulderpres",dose:"3 × 10",kg:1,cues:["Stå med en håndvægt i hver hånd","Pres vægtene op over hovedet","Spænd maven, så du ikke svajer"]},
+    {ex:"push",name:"Smalle armstrækninger",dose:"3 × 6–10",cues:["Hænderne lidt tættere end skulderbredde","Albuerne tæt ind langs kroppen","På knæ eller mod en bænk, hvis de er for hårde"]}]
+};
+const OLDKG={squat:"Goblet squat",rdl:"Rumænsk dødløft",lunge:"Udfald bagud",bridge:"Hofteløft"};const KGNAME={};for(const p of ["A","B"])for(const it of STR[p])if(it.kg)KGNAME[it.ex]=it.name;
+const progMin=k=>{const P=PROGS[k];const t=P.items.reduce((a,it)=>a+(it.dur||P.work),0)+(P.items.length-1)*P.rest;return Math.round(t/60)};
+const dur=(P,it)=>it.dur||P.work;
+const dose=(P,it)=>`${dur(P,it)} sek.`+(it.side?" – skift side halvvejs":it.note?` – ${it.note}`:"");
+
+// Programoversigt
+const LIST=[["opvarm","Opvarmning",`${progMin("opvarm")} min`,"Start altid her","march"],["ro","Romaskine","10–15 min","Intervaller i tre niveauer","row"],["styrke","Arme","15 min","Håndvægte, program A og B","curl"],["mave","Mave",`${progMin("mave")} min`,"Syv core-øvelser","deadbug"],["straek","Udstræk",`${progMin("straek")} min`,"Yoga på måtten","hams"],["eget","Mit program","Byg selv","Dine egne øvelser og tider","calm"]];
+$("progs").innerHTML=LIST.map(([k,n,m,d,ex])=>`<a class="pcard" href="#${k}"><svg class="fig" data-ex="${ex}" viewBox="0 0 120 100" aria-hidden="true"></svg><div><h3>${n}</h3><p>${d}</p></div><span class="min">${m}</span></a>`).join("");
+
+// Program-sider
+$("progViews").innerHTML=Object.entries(PROGS).map(([k,P])=>`<div class="view" id="v-${k}" hidden><main class="wrap page">
+ <a class="back" href="#traening">‹ Træning</a>
+ <div class="phead"><div><h1>${P.title}</h1><p>${P.sub}</p><div class="chips">${P.chips.map(c=>`<span>${c}</span>`).join("")}</div></div><svg class="fig" data-ex="${P.hero}" viewBox="0 0 120 100" aria-hidden="true"></svg></div>
+ <div class="box start"><div><h2>Kør hele programmet</h2><p class="sub">${P.items.length} øvelser · ca. ${progMin(k)} min</p></div><button class="go" data-run="${k}">Start</button></div>
+ <div class="list" id="L-${k}">${P.items.map((it,i)=>`<article class="ex"><svg class="fig" data-ex="${it.ex}" viewBox="0 0 120 100" aria-label="Animeret figur: ${esc(it.name)}"></svg><div><h3><i>${i+1}</i>${esc(it.name)}</h3><div class="dose">${esc(dose(P,it))}</div><ul>${it.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul><button class="go ghost" data-one="${k}:${i}">Start ${dur(P,it)} sek.</button></div></article>`).join("")}</div>
+ <div class="tips">${P.tips.map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join("")}</div>
+</main></div>`).join("");
+
+// Timerens figurer
+$("plFig").innerHTML=Object.keys(EX).filter(k=>k!=="rowseq").map(k=>`<svg class="fig" data-ex="${k}" viewBox="0 0 120 100" hidden></svg>`).join("");
+
+/* ---------- Styrke ---------- */
+let stP="A";
+const lastKg=ex=>{const l=entries.filter(e=>e.type==="styrke"&&e.kg&&e.kg[ex]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.created||0)-(a.created||0));return l.length?l[0].kg[ex]:null};
+function renderStr(){
+ for(const b of $("stAB").children)b.setAttribute("aria-pressed",b.dataset.p===stP);
+ for(const p of ["A","B"])for(const it of STR[p]){const el=$("card-"+it.ex+p);if(el)el.hidden=p!==stP}
+ for(const p of ["A","B"])for(const it of STR[p])if(it.kg){const l=lastKg(it.ex),inp=$("kg-"+it.ex),ls=$("last-"+it.ex);ls.textContent=l?`Sidst: ${l} kg`:"";if(!inp.value&&l)inp.value=l}
+}
+$("stList").innerHTML=["A","B"].map(p=>STR[p].map((it,i)=>`<article class="ex" id="card-${it.ex}${p}"><svg class="fig" data-ex="${it.ex}" viewBox="0 0 120 100" aria-label="Animeret figur: ${esc(it.name)}"></svg><div><h3><i>${i+1}</i>${esc(it.name)}</h3><div class="dose">${esc(it.dose)}</div><ul>${it.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${it.kg?`<div class="kg"><label for="kg-${it.ex}">Vægt</label><input id="kg-${it.ex}" type="number" inputmode="decimal" min="0" max="200" step="0.5" placeholder="0"><span>kg</span><span class="last" id="last-${it.ex}"></span></div>`:""}${it.hold?`<button class="go ghost small" data-hold="${it.ex}">Start ${it.hold} sek.</button>`:`<button class="go ghost small" data-pause="${it.ex}">Pause 60 sek.</button>`}</div></article>`).join("")).join("");
+$("stAB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;stP=b.dataset.p;renderStr()});
+$("stList").addEventListener("click",e=>{
+ const p=e.target.closest("[data-pause]"),h=e.target.closest("[data-hold]");
+ if(p)startRun([{kind:"rest",name:"Pause",hint:"Næste sæt om lidt",dur:60,ex:p.dataset.pause}],{single:true,noPrep:true,doneText:"Klar til næste sæt"});
+ if(h)startRun([{kind:"work",name:"Planke",hint:"Spænd maven",dur:40,ex:"plank"}],{single:true,doneText:"Planke klaret"});
+});
+$("stSave").addEventListener("click",()=>{
+ const kg={};for(const it of STR[stP])if(it.kg){const v=parseFloat(($("kg-"+it.ex).value||"").replace(",","."));if(v>0&&v<=200)kg[it.ex]=Math.round(v*2)/2}
+ const id=addEntry({date:dstr(new Date()),type:"styrke",min:15,prog:stP,kg,note:""});
+ toast(`Arme ${stP} er gemt i kalenderen`);
+ stP=stP==="A"?"B":"A";renderStr();
+});
+
+/* ---------- Tegning ---------- */
+const ns="http://www.w3.org/2000/svg";
+const figs=[...document.querySelectorAll("svg.fig")].map(svg=>{
+ const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+ const floor=mk("line",{x1:6,y1:93.5,x2:114,y2:93.5,stroke:"currentColor","stroke-width":1.5,opacity:.25});
+ const back=(t,a)=>{const e=mk(t,a);svg.insertBefore(e,floor.nextSibling);return e};
+ const d=EX[svg.dataset.ex];
+ if(d.lines)for(const l of d.lines)back("line",{x1:l[0],y1:l[1],x2:l[2],y2:l[3],stroke:"var(--blue2)","stroke-width":3,"stroke-linecap":"round",opacity:.6});
+ let chain=null,seat=null;
+ if(d.rower){
+  back("line",{x1:10,y1:89,x2:100,y2:89,stroke:"var(--blue2)","stroke-width":3,"stroke-linecap":"round"});
+  back("circle",{cx:104,cy:76,r:11,fill:"none",stroke:"var(--blue2)","stroke-width":3});
+  back("line",{x1:92,y1:89,x2:96,y2:78,stroke:"var(--blue2)","stroke-width":3});
+  chain=back("line",{stroke:"var(--mut)","stroke-width":1.5});
+ }
+ const st={fill:"none",stroke:"var(--fig)","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"};
+ const farLeg=mk("polyline",Object.assign({},st,{opacity:.4}));
+ const farArm=mk("polyline",Object.assign({},st,{opacity:.4}));
+ const body=mk("polyline",st),arm=mk("polyline",st);
+ const head=mk("circle",{r:6,fill:"var(--fig)"});
+ const ball=d.ball?mk("circle",{r:4.5,fill:"var(--acc)"}):null;
+ const dbr=d.db?mk("rect",{width:12,height:5,rx:2,fill:"var(--acc)"}):null;
+ if(d.rower)seat=mk("rect",{width:14,height:4,rx:2,fill:"var(--acc)"});
+ return {svg,d,farLeg,farArm,body,arm,head,ball,dbr,chain,seat};
+});
+const Lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const pts=(...p)=>p.map(q=>q.join(",")).join(" ");
+function draw(f,t,odd){
+ const q={},B=odd&&f.d.B2?f.d.B2:f.d.B;
+ for(const k of ["h","s","p","k","a","e","w","k2","a2","e2","w2"])q[k]=Lp(f.d.A[k]||f.d.A[k[0]],B[k]||B[k[0]],t);
+ if(f.d.seq){
+  const c=x=>Math.max(0,Math.min(1,x)),tl=c(t/.45),tb=c((t-.35)/.3),ta=c((t-.6)/.4),A=f.d.A,Bq=f.d.B;
+  q.p=Lp(A.p,Bq.p,tl);q.k=Lp(A.k,Bq.k,tl);q.a=A.a;
+  const off=(k,b,tt)=>{const o=Lp([A[k][0]-A[b][0],A[k][1]-A[b][1]],[Bq[k][0]-Bq[b][0],Bq[k][1]-Bq[b][1]],tt);return [q[b][0]+o[0],q[b][1]+o[1]]};
+  q.s=off("s","p",tb);q.h=off("h","p",tb);q.e=off("e","s",ta);q.w=off("w","s",ta);
+  q.k2=q.k;q.a2=q.a;q.e2=q.e;q.w2=q.w;
+ }
+ f.farLeg.setAttribute("points",pts(q.p,q.k2,q.a2));
+ f.farArm.setAttribute("points",pts(q.s,q.e2,q.w2));
+ f.body.setAttribute("points",pts(q.a,q.k,q.p,q.s));
+ f.arm.setAttribute("points",pts(q.s,q.e,q.w));
+ f.head.setAttribute("cx",q.h[0]);f.head.setAttribute("cy",q.h[1]);
+ if(f.ball){f.ball.setAttribute("cx",q.w[0]);f.ball.setAttribute("cy",q.w[1])}
+ if(f.dbr){f.dbr.setAttribute("x",q.w[0]-6);f.dbr.setAttribute("y",q.w[1]-2.5)}
+ if(f.chain){f.chain.setAttribute("x1",q.w[0]);f.chain.setAttribute("y1",q.w[1]);f.chain.setAttribute("x2",100);f.chain.setAttribute("y2",74);f.seat.setAttribute("x",q.p[0]-7);f.seat.setAttribute("y",q.p[1]+1)}
+}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+let stepOn=-2;
+function loop(ms){
+ const c=(ms/2600)%1,odd=Math.floor(ms/2600)%2===1;
+ const tri=c<.15?0:c<.5?(c-.15)/.35:c<.65?1:1-(c-.65)/.35;
+ const t=ease(Math.max(0,Math.min(1,tri)));
+ for(const f of figs)if(f.svg.isConnected&&!f.svg.hasAttribute("hidden")&&f.svg.closest(".view:not([hidden]),#pl:not([hidden])"))draw(f,t,odd);
+ const si=c>=.15&&c<.65?(t<.4?0:t<.65?1:2):-1;
+ if(si!==stepOn){stepOn=si;[...document.querySelectorAll("#rowSteps>div")].forEach((x,i)=>x.classList.toggle("on",i===si))}
+ if(!still)requestAnimationFrame(loop);
+}
+for(const f of figs)draw(f,.6,false);
+if(!still)requestAnimationFrame(loop);
+
+/* ---------- Lyd ---------- */
+let ac=null,lock=null,beepOn=true;try{beepOn=localStorage.getItem("bip")!=="0"}catch(e){}
+try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
+function beep(f,d){if(!beepOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- Romaskine ---------- */
+const LV={let:{nm:"Let",w:180,n:4,h:30,e:60,c:60,r:"24–26"},medium:{nm:"Medium",w:120,n:6,h:45,e:45,c:60,r:"26–28"},svaer:{nm:"Svær",w:180,n:6,h:60,e:45,c:90,r:"28–30"}};
+let lvl="medium";try{const v=localStorage.getItem("ro-niveau");if(LV[v])lvl=v}catch(e){}
+const phases=()=>[...document.querySelectorAll("#ph li")];
+function roPlan(){
+ const L=LV[lvl],s=[{kind:"easy",name:"Opvarmning",hint:"Roligt, 20–22 tag/min",dur:L.w,el:()=>phases()[0]}];
+ for(let i=1;i<=L.n;i++){
+  s.push({kind:"work",name:`Hårdt · interval ${i} af ${L.n}`,hint:`${L.r} tag/min, pres med benene`,dur:L.h,el:()=>phases()[1]});
+  s.push({kind:"easy",name:"Roligt",hint:i<L.n?"Næste interval om lidt":"Næste: nedkøling",dur:L.e,el:()=>phases()[1]});
+ }
+ s.push({kind:"easy",name:"Nedkøling",hint:"Meget roligt tempo",dur:L.c,el:()=>phases()[2]});
+ s.forEach(x=>x.ex="row");
+ return s;
+}
+const roMin=()=>Math.round(roPlan().reduce((a,x)=>a+x.dur,0)/60);
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const secs=s=>s<60?`${s} sek.`:s%60?`${mmss(s)} min`:`${s/60} min`;
+function renderRo(){
+ const L=LV[lvl];
+ $("tl").innerHTML=roPlan().map(x=>`<i class="${x.kind==="work"?"h":"e"}" style="flex:${x.dur}"></i>`).join("");
+ $("ph").innerHTML=`<li><div class="t">${mmss(L.w)}<small>min</small></div><div><b>Opvarmning</b><span>Roligt tempo, ca. 20–22 tag i minuttet. Fokus på teknik.</span></div></li><li><div class="t">${mmss(L.n*(L.h+L.e))}<small>min</small></div><div><b>${L.n} intervaller</b><span>${secs(L.h)} hårdt med ${L.r} tag i minuttet, så ${secs(L.e)} roligt.</span></div></li><li><div class="t">${mmss(L.c)}<small>min</small></div><div><b>Nedkøling</b><span>Meget roligt tempo. Stræk ud bagefter.</span></div></li>`;
+ $("roMin").textContent=roMin();
+ for(const b of $("roLv").children)b.setAttribute("aria-pressed",b.dataset.l===lvl);
+}
+$("roLv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lvl=b.dataset.l;try{localStorage.setItem("ro-niveau",lvl)}catch(e){}renderRo()});
+renderRo();
+
+/* ---------- Afspiller ---------- */
+let run=null,raf=0;
+const C=2*Math.PI*50;
+const fmt=s=>s>=60?mmss(s):String(s);
+function progPlan(k){
+ const P=PROGS[k],cards=()=>[...document.querySelectorAll(`#L-${k} .ex`)],s=[];
+ P.items.forEach((it,i)=>{
+  s.push({kind:"work",name:it.name,hint:`Øvelse ${i+1} af ${P.items.length}`,dur:dur(P,it),el:()=>cards()[i],side:!!it.side,ex:it.ex});
+  if(i<P.items.length-1)s.push({kind:"rest",name:P.rest<10?"Skift":"Pause",hint:P.rest<10?"Gør dig klar":"Træk vejret, og ryst musklerne løs",dur:P.rest,el:()=>cards()[i+1],next:1,ex:P.items[i+1].ex});
+ });
+ return s;
+}
+function clearMarks(){for(const c of document.querySelectorAll(".act,.nxt"))c.classList.remove("act","nxt")}
+function startStep(){
+ const st=run.s[run.k];
+ run.left=st.dur;run.end=performance.now()+st.dur*1000;run.last=st.dur;run.half=false;
+ clearMarks();
+ const c=st.el&&st.el();
+ if(c){c.classList.add(st.next?"nxt":"act");try{c.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
+ if(st.kind==="work"){beep(660,.25);buzz(150)}else beep(440,.2);
+ paint();
+}
+function paint(){
+ const st=run.s[run.k],s=Math.ceil(run.left),p=$("pl");
+ for(const c of ["rest","easy","prep"])p.classList.toggle(c,st.kind===c);
+ $("plNm").textContent=st.name;
+ for(const f of $("plFig").children)f.toggleAttribute("hidden",f.dataset.ex!==st.ex);
+ $("plFig").hidden=!st.ex;
+ let nx=null;for(let j=run.k+1;j<run.s.length;j++)if(run.s[j].kind!=="rest"&&run.s[j].name!==st.name){nx=run.s[j];break}
+ $("plNext").hidden=!nx;if(nx)$("plNx").textContent=nx.name;
+ $("plHint").textContent=st.side&&run.half&&s>=Math.ceil(st.dur/2)-3?"Skift side!":st.hint;
+ $("plNum").textContent=fmt(s);
+ $("plRing").style.strokeDashoffset=C*(run.left/st.dur);
+ p.classList.toggle("paused",run.paused);
+ $("plPause").setAttribute("aria-label",run.paused?"Fortsæt":"Pause");
+ $("plSt").textContent=run.paused?"tryk for at fortsætte":"tryk for pause";
+}
+function rtick(){
+ if(!run||run.paused||run.done)return;
+ const st=run.s[run.k];
+ run.left=Math.max(0,(run.end-performance.now())/1000);
+ const s=Math.ceil(run.left);
+ if(s!==run.last){run.last=s;if(s<=3&&s>0)beep(880,.12);if(st.side&&!run.half&&s<=Math.ceil(st.dur/2)){run.half=true;beep(520,.35);buzz(250)}}
+ if(run.left<=0){next();if(!run||run.done)return}
+ paint();
+ raf=requestAnimationFrame(rtick);
+}
+function next(){run.k++;if(run.k>=run.s.length)finish();else startStep()}
+function finish(){
+ run.done=true;clearMarks();beep(990,.8);buzz([250,120,250,120,250]);
+ const p=$("pl");p.classList.remove("rest","easy","prep","paused");p.classList.add("fin");
+ $("plNm").textContent="Færdig! Godt gået";
+ $("plNum").textContent="✓";$("plRing").style.strokeDashoffset=0;
+ $("plPause").hidden=true;$("plSkip").hidden=true;$("plSt").textContent="";$("plNext").hidden=true;
+ $("plHint").textContent=run.doneText;
+ const LG=run.logs||(run.log?[run.log]:[]);
+ if(LG.length){run.logIds=LG.map(l=>addEntry(Object.assign({date:dstr(new Date()),note:""},l)));$("plRate").hidden=false}
+ try{lock&&lock.release()}catch(e){}
+ const me=run;setTimeout(()=>{if(run===me)stopRun()},LG.length?20000:6000);
+}
+function stopRun(){
+ cancelAnimationFrame(raf);
+ run=null;clearMarks();$("pl").hidden=true;$("pl").classList.remove("fin");$("plRate").hidden=true;document.body.classList.remove("run");
+ try{lock&&lock.release()}catch(e){}
+}
+function startRun(s,opt){
+ cancelAnimationFrame(raf);
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>lock=l).catch(()=>{})}catch(e){}
+ const pre=opt.noPrep?[]:[{kind:"prep",name:"Gør dig klar",hint:"Find din position",dur:3,el:s[0].el,next:1,ex:s[0].ex}];
+ run=Object.assign({s:[...pre,...s],k:0,paused:false,done:false},opt);
+ const p=$("pl");p.hidden=false;p.classList.remove("fin");$("plRate").hidden=true;document.body.classList.add("run");
+ $("plPause").hidden=false;$("plSkip").hidden=!!opt.single;
+ startStep();rtick();
+}
+$("progViews").addEventListener("click",e=>{
+ const r=e.target.closest("[data-run]"),o=e.target.closest("[data-one]");
+ if(r){const k=r.dataset.run,P=PROGS[k];startRun(progPlan(k),{doneText:P.log?`${P.title} er gemt i kalenderen`:"Du er varm og klar!",log:P.log?Object.assign({min:progMin(k)},P.log):null})}
+ if(o){const [k,i]=o.dataset.one.split(":"),P=PROGS[k],it=P.items[+i];startRun([{kind:"work",name:it.name,hint:dose(P,it),dur:dur(P,it),el:()=>document.querySelectorAll(`#L-${k} .ex`)[+i],side:!!it.side,ex:it.ex}],{single:true,doneText:`${it.name} klaret`})}
+});
+$("roBtn").addEventListener("click",()=>startRun(roPlan(),{doneText:`${roMin()} min romaskine er gemt i kalenderen`,log:{type:"cardio",mach:"Romaskine",min:roMin(),note:`Intervaller, ${LV[lvl].nm.toLowerCase()}`}}));
+$("plPause").addEventListener("click",()=>{
+ if(!run||run.done)return;
+ run.paused=!run.paused;
+ if(!run.paused){run.end=performance.now()+run.left*1000;rtick()}
+ paint();
+});
+$("plSkip").addEventListener("click",()=>{if(!run||run.done)return;cancelAnimationFrame(raf);run.paused=false;next();if(run&&!run.done){paint();rtick()}});
+$("plStop").addEventListener("click",stopRun);
+$("plRate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!run||!run.logIds)return;run.logIds.forEach(id=>updateEntry(id,{energy:+b.dataset.e}));$("plRate").hidden=true;$("plHint").textContent="Tak! Det er noteret.";const me=run;setTimeout(()=>{if(run===me)stopRun()},1500)});
+
+/* ---------- Data ---------- */
+const MON=["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
+const WD=["M","T","O","T","F","L","S"];
+const WDL=["mandag","tirsdag","onsdag","torsdag","fredag","lørdag","søndag"];
+const TYPES={cardio:"Cardio",mave:"Mave",styrke:"Styrke",straek:"Udstræk",andet:"Andet"};
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+let entries=[],db=null,goal=3;const LS="traening-log-v1";
+try{entries=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){}
+try{const g=+localStorage.getItem("ugemaal");if(g>=1&&g<=7)goal=g}catch(e){}
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(entries))}catch(e){}};
+function addEntry(o){
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const e=Object.assign({id,created:Date.now()},o);
+ if(db)db.doc("log/"+id).set(e).catch(()=>toast("Kunne ikke gemme. Prøv igen."));
+ else{entries.push(e);lsSave();renderAll()}
+ return id;
+}
+function updateEntry(id,patch){
+ if(db)db.doc("log/"+id).update(patch).catch(()=>{});
+ else{const e=entries.find(x=>x.id===id);if(e){Object.assign(e,patch);lsSave();renderAll()}}
+}
+function delEntry(id){
+ if(db)db.doc("log/"+id).delete().catch(()=>toast("Kunne ikke slette. Prøv igen."));
+ else{entries=entries.filter(e=>e.id!==id);lsSave();renderAll()}
+}
+function setGoal(g){goal=g;try{localStorage.setItem("ugemaal",g)}catch(e){}if(db)db.doc("settings/main").set({goal:g}).catch(()=>{});renderAll()}
+const byDate=()=>{const m={};for(const e of entries)(m[e.date]=m[e.date]||[]).push(e);return m};
+function desc(e){
+ const parts=[TYPES[e.type]||"Træning"];
+ if(e.type==="cardio"&&e.mach)parts.push(e.mach);
+ if(e.type==="styrke"&&e.prog)parts.push(`program ${e.prog}`);
+ if(e.min)parts.push(`${e.min} min`);
+ return parts.join(" · ");
+}
+function sub(e){
+ const p=[];
+ if(e.energy)p.push(`Energi ${e.energy}/5`);
+ if(e.kg){const k=Object.entries(e.kg).map(([x,v])=>`${KGNAME[x]||OLDKG[x]||x} ${v} kg`);if(k.length)p.push(k.join(", "))}
+ if(e.note)p.push(e.note);
+ return p.join(" · ");
+}
+
+/* ---------- Kalender ---------- */
+let view=new Date(),sel=dstr(new Date());view=new Date(view.getFullYear(),view.getMonth(),1);
+function renderKal(){
+ const m=byDate(),today=new Date(),td=dstr(today),mon=monday(today);
+ let wk=0;
+ $("week").innerHTML=WD.map((w,i)=>{const k=dstr(addDays(mon,i)),on=!!m[k];if(on)wk++;const dd=addDays(mon,i);return `<button type="button" class="wd ${on?"on":""} ${k===td?"today":""} ${plans[k]?"plan":""}" data-d="${k}" aria-label="${WDL[i]} d. ${dd.getDate()}. ${MON[dd.getMonth()]}${on?", trænet":""}"><span>${w}</span><i>${on?"✓":""}</i></button>`}).join("");
+ $("goalTxt").textContent=`${wk}/${goal}`;
+ $("goalRing").style.strokeDashoffset=263.9*(1-Math.min(1,wk/goal));
+ const pl=Object.keys(plans).filter(d=>{const x=parse(d);return x>=mon&&x<addDays(mon,7)&&!m[d]&&d>=td}).length,sk=streak();
+ $("goalSub").textContent=wk>=goal?(sk>1?`Ugemålet er nået ${sk} uger i træk. Flot!`:"Ugemålet er nået. Flot!"):`${goal-wk} ${goal-wk===1?"dag":"dage"} til dit ugemål`+(pl?` · ${pl} planlagt`:"");
+ const hr=today.getHours();
+ $("hi").textContent=hr>=5&&hr<9?"God morgen":hr>=9&&hr<12?"God formiddag":hr>=12&&hr<18?"God eftermiddag":"God aften";
+ $("hiSub").textContent=`${WDL[(today.getDay()+6)%7][0].toUpperCase()+WDL[(today.getDay()+6)%7].slice(1)} d. ${today.getDate()}. ${MON[today.getMonth()]}`;
+ $("mTitle").textContent=`${MON[view.getMonth()]} ${view.getFullYear()}`;
+ const first=(view.getDay()+6)%7,days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ let h=WD.map(w=>`<div class="h">${w}</div>`).join("");
+ for(let i=0;i<first;i++)h+=`<span class="day out" aria-hidden="true"></span>`;
+ for(let d=1;d<=days;d++){
+  const k=dstr(new Date(view.getFullYear(),view.getMonth(),d)),es=m[k]||[];
+  const types=[...new Set(es.map(e=>e.type))];
+  h+=`<button class="day ${es.length?"has":""} ${k===td?"today":""} ${plans[k]?"plan":""}" data-d="${k}" aria-label="${d}. ${MON[view.getMonth()]}${es.length?", "+es.length+" træning":""}">${d}<span class="ds">${types.map(t=>`<b class="c-${esc(t)}"></b>`).join("")}</span></button>`;
+ }
+ $("grid").innerHTML=h;
+ renderNote();
+ renderDay();
+}
+function renderDay(){
+ const m=byDate(),sd=parse(sel),td=dstr(new Date());
+ $("dTitle").textContent=sel===td?"I dag":`${WDL[(sd.getDay()+6)%7]} d. ${sd.getDate()}. ${MON[sd.getMonth()]}`;
+ const list=(m[sel]||[]).slice().sort((a,b)=>(a.created||0)-(b.created||0));
+ $("entries").innerHTML=list.map(e=>{const s=sub(e);return `<li><span class="tag c-${esc(e.type)}"></span><div class="tx"><b>${esc(desc(e))}</b>${s?`<span>${esc(s)}</span>`:""}</div><button class="del" data-id="${esc(e.id)}">Slet</button></li>`}).join("");
+ $("empty").hidden=list.length>0;
+ renderPlanBtn();
+}
+$("week").addEventListener("click",e=>{const b=e.target.closest(".wd[data-d]");if(!b)return;sel=b.dataset.d;renderDay();openSheet()});
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".day[data-d]");if(!b)return;sel=b.dataset.d;renderDay();openSheet()});
+function openSheet(){$("sheet").hidden=false;$("shBg").hidden=false;document.body.style.overflow="hidden";showForm(true);$("msg").textContent=""}
+function closeSheet(){$("sheet").hidden=true;$("shBg").hidden=true;document.body.style.overflow=""}
+$("shX").addEventListener("click",closeSheet);
+$("shBg").addEventListener("click",closeSheet);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+let okT=0;
+function toast(t){const o=$("okmsg");o.textContent=t;o.hidden=false;clearTimeout(okT);okT=setTimeout(()=>o.hidden=true,2600)}
+$("mPrev").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderKal()});
+$("mNext").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderKal()});
+$("entries").addEventListener("click",e=>{const b=e.target.closest(".del");if(b)delEntry(b.dataset.id)});
+function syncType(){$("machWrap").hidden=document.querySelector('input[name=t]:checked').value!=="cardio"}
+$("form").addEventListener("change",syncType);
+function showForm(on){$("form").hidden=!on;$("logBtn").hidden=on}
+$("logBtn").addEventListener("click",()=>showForm(true));
+$("cancelBtn").addEventListener("click",closeSheet);
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const t=document.querySelector('input[name=t]:checked').value;
+ const min=Math.max(0,Math.min(600,parseInt($("fMin").value,10)||0));
+ const o={date:sel,type:t,min,note:$("fNote").value.trim().slice(0,120)};
+ if(t==="cardio")o.mach=$("fMach").value;
+ const en=document.querySelector('input[name=en]:checked');if(en){o.energy=+en.value;en.checked=false}
+ addEntry(o);
+ $("fNote").value="";
+ closeSheet();
+ toast(`Gemt: ${desc(o)}`);
+});
+syncType();
+
+/* ---------- Fremskridt ---------- */
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function renderStats(){
+ for(const b of $("goalSeg").children)b.setAttribute("aria-pressed",+b.dataset.g===goal);
+ const today=new Date(),ym=dstr(today).slice(0,7),me=entries.filter(e=>e.date.slice(0,7)===ym);
+ $("fSess").textContent=me.length;
+ $("fMin").textContent=me.reduce((a,e)=>a+(+e.min||0),0);
+ $("fCardio").textContent=me.filter(e=>e.type==="cardio").reduce((a,e)=>a+(+e.min||0),0);
+ const mon=monday(today),wks=[];
+ for(let i=5;i>=0;i--){const s=addDays(mon,-7*i),en=addDays(s,7);wks.push({w:isoWeek(s),now:i===0,m:entries.filter(e=>{const d=parse(e.date);return d>=s&&d<en}).reduce((a,e)=>a+(+e.min||0),0)})}
+ const mx=Math.max(30,...wks.map(w=>w.m));
+ $("cols").innerHTML=wks.map(w=>`<div class="col ${w.now?"now":""}"><b>${w.m}</b><i style="height:${Math.round(w.m/mx*120)}px"></i><span>${w.now?"Nu":"uge "+w.w}</span></div>`).join("");
+ const cnt={};for(const e of me)cnt[e.type]=(cnt[e.type]||0)+1;
+ const cm=Math.max(1,...Object.values(cnt));
+ $("bars").innerHTML=Object.keys(TYPES).map(t=>`<div class="bar"><span>${TYPES[t]}</span><div><i class="c-${t}" style="width:${Math.round((cnt[t]||0)/cm*100)}%"></i></div><b>${cnt[t]||0}</b></div>`).join("");
+ const since=addDays(today,-30),ens=entries.filter(e=>e.energy&&parse(e.date)>=since);
+ if(ens.length){const avg=ens.reduce((a,e)=>a+e.energy,0)/ens.length,r=Math.round(avg);
+  $("enBox").innerHTML=`<p class="sub" style="margin:0">Gennemsnit <b style="color:var(--ink)">${avg.toFixed(1).replace(".",",")} af 5</b> ud fra ${ens.length} ${ens.length===1?"træning":"træninger"}</p><div class="endots">${[1,2,3,4,5].map(i=>`<i class="${i<=r?"on":""}"></i>`).join("")}</div>`}
+ else $("enBox").innerHTML=`<p class="none">Giv dine træninger 1–5 i energi, så ser du det her.</p>`;
+ const rows=Object.keys(KGNAME).map(ex=>{const l=entries.filter(e=>e.type==="styrke"&&e.kg&&e.kg[ex]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0));if(!l.length)return "";const f=l[0].kg[ex],n=l[l.length-1].kg[ex],d=Math.round((n-f)*2)/2;return `<li><span>${esc(KGNAME[ex])}</span><span><b>${n} kg</b>${d>0?` <em>+${String(d).replace(".",",")} kg</em>`:""}</span></li>`}).join("");
+ $("kgBox").innerHTML=rows?`<ul class="kgl">${rows}</ul>`:`<p class="none">Gem en styrketræning med dine vægte, så ser du dem her.</p>`;
+}
+$("goalSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setGoal(+b.dataset.g)});
+
+/* ---------- Mit program ---------- */
+const CAT=[["Opvarmning","opvarm"],["Mave","mave"],["Udstræk","straek"]].map(([n,k])=>[n,PROGS[k].items]);
+let eg={items:["plank","side","deadbug","hams"],work:40,rest:20};
+try{const v=JSON.parse(localStorage.getItem("eget")||"null");if(v&&Array.isArray(v.items))eg=v}catch(e){}
+const allItems=()=>{const m={};for(const [,its] of CAT)for(const it of its)if(!m[it.ex])m[it.ex]=it;return m};
+function egPlan(){
+ const m=allItems(),its=eg.items.filter(x=>m[x]),s=[];
+ its.forEach((x,i)=>{const it=m[x];s.push({kind:"work",name:it.name,hint:`Øvelse ${i+1} af ${its.length}`,dur:eg.work,side:!!it.side,ex:x});if(i<its.length-1)s.push({kind:"rest",name:"Pause",hint:`Næste: ${m[its[i+1]].name}`,dur:eg.rest,next:1,ex:its[i+1]})});
+ return s;
+}
+const planMin=s=>Math.max(1,Math.round(s.reduce((a,x)=>a+x.dur,0)/60));
+function saveEg(){try{localStorage.setItem("eget",JSON.stringify(eg))}catch(e){}if(db)db.doc("settings/eget").set({items:eg.items,work:eg.work,rest:eg.rest}).catch(()=>{});renderEgInfo()}
+function renderEgCat(){
+ const seen={};
+ $("egCat").innerHTML=CAT.map(([n,its])=>`<h3>${n}</h3>`+its.filter(it=>!seen[it.ex]&&(seen[it.ex]=1)).map(it=>`<label class="citem"><input type="checkbox" data-ex="${it.ex}" ${eg.items.includes(it.ex)?"checked":""}>${esc(it.name)}</label>`).join("")).join("");
+}
+function renderEgInfo(){
+ for(const b of $("egWork").children)b.setAttribute("aria-pressed",+b.dataset.v===eg.work);
+ for(const b of $("egRest").children)b.setAttribute("aria-pressed",+b.dataset.v===eg.rest);
+ const s=egPlan();
+ $("egSum").textContent=s.length?`${eg.items.length} øvelser · ca. ${planMin(s)} min`:"Vælg mindst én øvelse nedenfor.";
+ $("egBtn").disabled=!s.length;
+ renderToday();
+}
+$("egCat").addEventListener("change",e=>{const c=e.target.closest("input[data-ex]");if(!c)return;const x=c.dataset.ex;eg.items=c.checked?[...eg.items.filter(y=>y!==x),x]:eg.items.filter(y=>y!==x);saveEg()});
+$("egWork").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eg.work=+b.dataset.v;saveEg()});
+$("egRest").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;eg.rest=+b.dataset.v;saveEg()});
+$("egBtn").addEventListener("click",()=>{const s=egPlan();if(s.length)startRun(s,{doneText:"Dit program er gemt i kalenderen",log:{type:"andet",min:planMin(s),note:"Mit program"}})});
+
+/* ---------- Dagens træning ---------- */
+const TODAY=[["opvarm","Opvarmning"],["ro","Romaskine"],["mave","Mave"],["eget","Mit program"],["straek","Udstræk"]];
+let tsel={opvarm:1,mave:1,straek:1};try{const v=JSON.parse(localStorage.getItem("dagens")||"null");if(v&&typeof v==="object")tsel=v}catch(e){}
+function todayPlan(){
+ const parts=[];
+ for(const [k,n] of TODAY){
+  if(!tsel[k])continue;
+  const s=k==="ro"?roPlan():k==="eget"?egPlan():progPlan(k);
+  if(!s.length)continue;
+  const log=k==="ro"?{type:"cardio",mach:"Romaskine",min:roMin(),note:`Intervaller, ${LV[lvl].nm.toLowerCase()}`}:k==="eget"?{type:"andet",min:planMin(s),note:"Mit program"}:PROGS[k].log?Object.assign({min:progMin(k)},PROGS[k].log):null;
+  parts.push({n,s,log});
+ }
+ const s=[];
+ parts.forEach((p,i)=>{if(i)s.push({kind:"rest",name:`Næste: ${p.n}`,hint:"Gør dig klar",dur:30,ex:p.s[0].ex});s.push(...p.s.map(x=>Object.assign({},x,{el:null})))});
+ return {s,logs:parts.map(p=>p.log).filter(Boolean)};
+}
+function renderToday(){
+ $("todayPick").innerHTML=TODAY.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!tsel[k]}">${n}</button>`).join("");
+ const t=todayPlan();
+ $("todayBtn").textContent=t.s.length?`Start dagens træning · ca. ${planMin(t.s)} min`:"Vælg mindst ét program";
+ $("todayBtn").disabled=!t.s.length;
+}
+$("todayPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(tsel[k])delete tsel[k];else tsel[k]=1;try{localStorage.setItem("dagens",JSON.stringify(tsel))}catch(e){}renderToday()});
+$("todayBtn").addEventListener("click",()=>{const t=todayPlan();if(t.s.length)startRun(t.s,{doneText:t.logs.length?"Dagens træning er gemt i kalenderen":"Godt gået!",logs:t.logs})});
+
+/* ---------- Bip ---------- */
+function renderBeep(){for(const b of $("beepSeg").children)b.setAttribute("aria-pressed",(b.dataset.b==="1")===beepOn)}
+$("beepSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;beepOn=b.dataset.b==="1";try{localStorage.setItem("bip",beepOn?"1":"0")}catch(e){}renderBeep();if(beepOn)beep(660,.15)});
+
+/* ---------- Plan, note og fejring ---------- */
+let plans={},notes={};
+try{plans=JSON.parse(localStorage.getItem("plan")||"{}")||{}}catch(e){}
+try{notes=JSON.parse(localStorage.getItem("noter")||"{}")||{}}catch(e){}
+function togglePlan(d){
+ if(plans[d])delete plans[d];else plans[d]=1;
+ try{localStorage.setItem("plan",JSON.stringify(plans))}catch(e){}
+ if(db){if(plans[d])db.doc("plan/"+d).set({date:d}).catch(()=>{});else db.doc("plan/"+d).delete().catch(()=>{})}
+ renderAll();renderPlanBtn();
+}
+function renderPlanBtn(){const td=dstr(new Date()),b=$("planBtn");if(sel<td&&!plans[sel]){b.hidden=true;return}b.hidden=false;b.classList.toggle("on",!!plans[sel]);b.textContent=plans[sel]?"Planlagt ✓ · tryk for at fjerne":"Planlæg træning denne dag"}
+$("planBtn").addEventListener("click",()=>togglePlan(sel));
+const weekKey=d=>dstr(monday(d));
+function streak(){
+ const m=byDate(),cnt=st=>{let c=0;for(let i=0;i<7;i++)if(m[dstr(addDays(st,i))])c++;return c};
+ let n=0,s=monday(new Date());
+ if(cnt(s)>=goal)n++;
+ s=addDays(s,-7);
+ while(n<200&&cnt(s)>=goal){n++;s=addDays(s,-7)}
+ return n;
+}
+let noteT=0;
+function renderNote(){const k=weekKey(new Date()),ta=$("weekNote");if(document.activeElement!==ta)ta.value=notes[k]||"";$("noteTitle").textContent=new Date().getDay()===0?"Hvordan gik ugen?":"Ugens note"}
+$("weekNote").addEventListener("input",()=>{
+ const k=weekKey(new Date());notes[k]=$("weekNote").value.slice(0,500);$("noteSaved").textContent="";
+ clearTimeout(noteT);noteT=setTimeout(()=>{try{localStorage.setItem("noter",JSON.stringify(notes))}catch(e){}if(db)db.doc("notes/"+k).set({week:k,text:notes[k]}).catch(()=>{});$("noteSaved").textContent="Gemt"},800);
+});
+renderEgCat();renderEgInfo();renderBeep();
+
+/* ---------- Sikkerhedskopi ---------- */
+const BK=["traening-log-v1","ugemaal","plan","noter","eget","dagens","bip","ro-niveau"];
+$("bkOut").addEventListener("click",()=>{
+ const o={app:"min-traening",v:1,saved:new Date().toISOString(),data:{}};
+ try{for(const k of BK){const v=localStorage.getItem(k);if(v!==null)o.data[k]=v}}catch(e){}
+ const blob=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=`traening-kopi-${dstr(new Date())}.json`;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Kopien er gemt");
+});
+$("bkIn").addEventListener("change",async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=="min-traening"||typeof o.data!=="object")throw 0;
+  for(const k of BK)if(typeof o.data[k]==="string")localStorage.setItem(k,o.data[k]);
+  toast("Kopien er hentet");setTimeout(()=>location.reload(),900);
+ }catch(err){toast("Filen kunne ikke læses")}
+ e.target.value="";
+});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- Navigation ---------- */
+const PAGES=["kalender","traening","fremskridt","opvarm","mave","ro","styrke","straek","eget"];
+let cur="";
+function route(){
+ const h=location.hash.slice(1),k=PAGES.includes(h)?h:"kalender";
+ for(const p of PAGES)$("v-"+p).hidden=p!==k;
+ const tab=["kalender","fremskridt"].includes(k)?k:"traening";
+ for(const t of ["kalender","traening","fremskridt"])$("n-"+t).setAttribute("aria-current",t===tab?"page":"false");
+ if(k!==cur)window.scrollTo(0,0);
+ cur=k;
+ renderAll();
+}
+function renderAll(){
+ if(cur==="kalender")renderKal();
+ if(cur==="fremskridt")renderStats();
+ if(cur==="styrke")renderStr();
+ if(cur==="traening")renderToday();
+ if(!$("sheet").hidden)renderDay();
+}
+addEventListener("hashchange",route);
+// Tryk på en tom plads: tilbage til startsiden (kalenderen)
+addEventListener("click",e=>{
+ if(cur==="kalender"||document.body.classList.contains("run")||!$("sheet").hidden)return;
+ const t=e.target;
+ if(t===document.body||t===document.documentElement||t.matches(".view,.page,#progViews,.list,.progs,.tips,.steps3"))location.hash="#kalender";
+});
+
+(async()=>{
+ try{
+  if(!window.claude||!window.claude.use)return;
+  const d=await window.claude.use("db");
+  if(!d)return;
+  db=d;
+  const t=setTimeout(()=>toast("Kalenderen er lidt længe om at hente."),10000);
+  db.collection("log").onSnapshot(s=>{clearTimeout(t);entries=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderAll()},()=>{clearTimeout(t);toast("Kunne ikke hente kalenderen.")});
+  db.doc("settings/main").get().then(s=>{if(s.exists){const g=+s.data().goal;if(g>=1&&g<=7){goal=g;renderAll()}}}).catch(()=>{});
+  db.collection("plan").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;plans={};for(const x of s.docs)plans[x.id]=1;renderAll()},()=>{});
+  db.collection("notes").onSnapshot(s=>{for(const x of s.docs)notes[x.id]=x.data().text||"";renderAll()},()=>{});
+  db.doc("settings/eget").get().then(s=>{if(s.exists&&Array.isArray(s.data().items)){const v=s.data();eg={items:[...v.items],work:+v.work||40,rest:+v.rest||20};renderEgCat();renderEgInfo()}}).catch(()=>{});
+ }catch(e){}
+})();
+
+route();
+}
+</script>
+</body>
+</html>
